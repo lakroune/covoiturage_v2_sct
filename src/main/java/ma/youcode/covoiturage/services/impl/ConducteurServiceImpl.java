@@ -23,6 +23,7 @@ import ma.youcode.covoiturage.mappers.VehiculeMapper;
 import ma.youcode.covoiturage.mappers.TrajetMapper;
 import ma.youcode.covoiturage.repositories.ConducteurRepository;
 import ma.youcode.covoiturage.repositories.TrajetRepository;
+import ma.youcode.covoiturage.repositories.UtilisateurRepository;
 import ma.youcode.covoiturage.repositories.VehiculeRepository;
 import ma.youcode.covoiturage.services.ConducteurService;
 import org.springframework.stereotype.Service;
@@ -34,6 +35,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 public class ConducteurServiceImpl implements ConducteurService {
 
     private final ConducteurRepository conducteurRepository;
+    private final UtilisateurRepository utilisateurRepository;
     private final ConducteurMapper conducteurMapper;
     private final VehiculeRepository vehiculeRepository;
     private final VehiculeMapper vehiculeMapper;
@@ -45,7 +47,7 @@ public class ConducteurServiceImpl implements ConducteurService {
     public ConducteurResponse create(ConducteurRequest request) {
         log.info("Création d'un conducteur en cours");
 
-        if (conducteurRepository.existsByEmail(request.getEmail())) {
+        if (utilisateurRepository.existsByEmail(request.getEmail())) {
             log.warn("Création refusée : email déjà utilisé");
             throw new ConflictException("L'email doit être unique.");
         }

@@ -15,6 +15,7 @@ import ma.youcode.covoiturage.exceptions.ResourceNotFoundException;
 import ma.youcode.covoiturage.mappers.PassagerMapper;
 import ma.youcode.covoiturage.mappers.ReservationMapper;
 import ma.youcode.covoiturage.repositories.PassagerRepository;
+import ma.youcode.covoiturage.repositories.UtilisateurRepository;
 import ma.youcode.covoiturage.services.PassagerService;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,6 +26,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 public class PassagerServiceImpl implements PassagerService {
 
     private final PassagerRepository passagerRepository;
+    private final UtilisateurRepository utilisateurRepository;
     private final PassagerMapper passagerMapper;
     private final PasswordEncoder passwordEncoder;
     private final ReservationMapper reservationMapper;
@@ -32,7 +34,7 @@ public class PassagerServiceImpl implements PassagerService {
     @Override
     public PassagerResponse create(PassagerRequest request) {
         log.info("Creation d'un passager en cours");
-        if (passagerRepository.existsByEmail(request.getEmail())) {
+        if (utilisateurRepository.existsByEmail(request.getEmail())) {
             throw new ConflictException("L'email doit être unique.");
         }
 
