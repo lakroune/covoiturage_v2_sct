@@ -15,6 +15,7 @@ import ma.youcode.covoiturage.dtos.responses.TrajetResponse;
 import ma.youcode.covoiturage.dtos.responses.VehiculeResponse;
 import ma.youcode.covoiturage.entities.Conducteur;
 import ma.youcode.covoiturage.entities.Vehicule;
+import ma.youcode.covoiturage.enums.Role;
 import ma.youcode.covoiturage.exceptions.ConflictException;
 import ma.youcode.covoiturage.exceptions.ResourceNotFoundException;
 import ma.youcode.covoiturage.mappers.ConducteurMapper;
@@ -56,6 +57,7 @@ public class ConducteurServiceImpl implements ConducteurService {
 
         Conducteur conducteur = conducteurMapper.toEntity(request);
         conducteur.setPassword(passwordEncoder.encode(request.getPassword()));
+        conducteur.setRole(Role.CONDUCTEUR);
         Conducteur savedConducteur = conducteurRepository.save(conducteur);
         log.info("Conducteur créé avec succès, id=", savedConducteur.getId());
         return conducteurMapper.toResponse(savedConducteur);
