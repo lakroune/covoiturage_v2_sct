@@ -1,0 +1,6 @@
+$kind: http-request
+name: Supprimer un véhicule
+url: http://localhost:8080/api/v1/vehicules/1
+method: DELETE
+description: Supprime un véhicule lorsqu'il n'est associé à aucun trajet. Remplacer 1 par un ID réel.
+order: 6005

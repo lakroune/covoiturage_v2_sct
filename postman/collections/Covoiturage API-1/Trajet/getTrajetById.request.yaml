@@ -1,0 +1,6 @@
+$kind: http-request
+name: Consulter un trajet
+url: http://localhost:8080/api/v1/trajets/1
+method: GET
+description: Retourne le détail d'un trajet. Remplacer 1 par un ID réel.
+order: 5002

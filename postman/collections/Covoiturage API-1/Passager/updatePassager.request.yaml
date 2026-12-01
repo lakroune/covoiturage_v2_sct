@@ -1,0 +1,19 @@
+$kind: http-request
+name: Modifier le profil d'un passager
+url: http://localhost:8080/api/v1/passagers/1
+method: PUT
+description: |
+  Met à jour le nom, le prénom et le téléphone d'un passager.
+
+  L'email et le mot de passe ne sont pas modifiables par cet endpoint.
+  Remplacer `1` par l'identifiant réel du passager.
+
+  Réponses principales :
+  - 200 : passager modifié avec succès
+  - 400 : données invalides
+  - 404 : passager introuvable
+  - 500 : erreur interne du serveur
+body:
+  type: json
+  content: "{\r\n    \"nom\": \"Hasani\",\r\n    \"prenom\": \"Mouhssin\",\r\n    \"telephone\": \"0612345678\"\r\n  }"
+order: 3004

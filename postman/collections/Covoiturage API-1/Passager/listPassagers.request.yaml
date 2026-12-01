@@ -1,0 +1,11 @@
+$kind: http-request
+name: Lister tous les passagers
+url: http://localhost:8080/api/v1/passagers
+method: GET
+description: |
+  Retourne la liste de tous les passagers enregistrés.
+
+  Réponses principales :
+  - 200 : liste récupérée avec succès
+  - 500 : erreur interne du serveur
+order: 3002

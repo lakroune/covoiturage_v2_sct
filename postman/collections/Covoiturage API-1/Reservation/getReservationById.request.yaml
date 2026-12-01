@@ -1,0 +1,6 @@
+$kind: http-request
+name: Consulter une réservation
+url: http://localhost:8080/api/v1/reservations/1
+method: GET
+description: Retourne une réservation par son identifiant. Remplacer 1 par un ID réel.
+order: 7002

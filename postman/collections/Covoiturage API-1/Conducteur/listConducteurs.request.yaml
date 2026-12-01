@@ -1,0 +1,6 @@
+$kind: http-request
+name: Lister les conducteurs
+url: http://localhost:8080/api/v1/conducteurs
+method: GET
+description: Retourne la liste de tous les conducteurs enregistrés.
+order: 4001

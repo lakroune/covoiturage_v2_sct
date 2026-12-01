@@ -1,0 +1,6 @@
+$kind: http-request
+name: Lister les trajets d'un conducteur
+url: http://localhost:8080/api/v1/trajets?conducteurId=1
+method: GET
+description: Retourne les trajets associés au conducteur indiqué.
+order: 5003

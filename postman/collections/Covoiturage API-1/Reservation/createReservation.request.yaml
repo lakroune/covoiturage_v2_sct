@@ -1,0 +1,9 @@
+$kind: http-request
+name: Créer une réservation
+url: http://localhost:8080/api/v1/reservations
+method: POST
+description: Crée une réservation pour un passager sur un segment de trajet.
+body:
+  type: json
+  content: "{\r\n    \"nombrePlaces\": 1,\r\n    \"passagerId\": 1,\r\n    \"trajetId\": 1,\r\n    \"pointMonteeId\": 1,\r\n    \"pointDescenteId\": 2\r\n  }"
+order: 7001

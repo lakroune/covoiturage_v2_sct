@@ -1,0 +1,6 @@
+$kind: http-request
+name: Consulter un véhicule
+url: http://localhost:8080/api/v1/vehicules/1
+method: GET
+description: Retourne un véhicule par son identifiant. Remplacer 1 par un ID réel.
+order: 6002

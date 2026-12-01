@@ -1,0 +1,14 @@
+$kind: http-request
+name: Rechercher un passager par email
+url: http://localhost:8080/api/v1/passagers/search?email=passager@example.com
+method: GET
+description: |
+  Retourne le passager associé à l'adresse email indiquée.
+
+  Modifier la valeur du paramètre `email` dans l'URL.
+
+  Réponses principales :
+  - 200 : passager récupéré avec succès
+  - 404 : passager introuvable
+  - 500 : erreur interne du serveur
+order: 3005

@@ -1,0 +1,9 @@
+$kind: http-request
+name: Modifier le profil d'un conducteur
+url: http://localhost:8080/api/v1/conducteurs/1
+method: PUT
+description: Met à jour le nom, le prénom et le téléphone du conducteur. L'email, le mot de passe et le permis ne sont pas modifiés ici.
+body:
+  type: json
+  content: "{\r\n    \"nom\": \"El Amrani\",\r\n    \"prenom\": \"Yassine\",\r\n    \"telephone\": \"0612345678\"\r\n  }"
+order: 4003

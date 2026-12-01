@@ -1,0 +1,9 @@
+$kind: http-request
+name: Publier un trajet
+url: http://localhost:8080/api/v1/trajets
+method: POST
+description: Crée et publie un trajet avec un véhicule et au moins deux points d'arrêt.
+body:
+  type: json
+  content: "{\r\n    \"vehiculeId\": 1,\r\n    \"placesProposees\": 3,\r\n    \"pointsArret\": [\r\n      {\r\n        \"ville\": \"Casablanca\",\r\n        \"ordre\": 0,\r\n        \"heurePassage\": \"2030-12-01T08:00:00\",\r\n        \"prixDepuisDepart\": 0.0\r\n      },\r\n      {\r\n        \"ville\": \"Rabat\",\r\n        \"ordre\": 1,\r\n        \"heurePassage\": \"2030-12-01T09:00:00\",\r\n        \"prixDepuisDepart\": 25.0\r\n      }\r\n    ]\r\n  }"
+order: 5001

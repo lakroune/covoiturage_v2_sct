@@ -1,0 +1,6 @@
+$kind: http-request
+name: Consulter les réservations d'un trajet
+url: http://localhost:8080/api/v1/trajets/1/reservations
+method: GET
+description: Retourne les réservations associées au trajet. Remplacer 1 par un ID réel.
+order: 5005

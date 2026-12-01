@@ -1,0 +1,9 @@
+$kind: http-request
+name: Ajouter un véhicule
+url: http://localhost:8080/api/v1/vehicules
+method: POST
+description: Ajoute un véhicule associé à un conducteur.
+body:
+  type: json
+  content: "{\r\n    \"marque\": \"Dacia\",\r\n    \"modele\": \"Logan\",\r\n    \"immatriculation\": \"12345-A-1\",\r\n    \"couleur\": \"Blanc\",\r\n    \"capacite\": 5,\r\n    \"conducteurId\": 1\r\n  }"
+order: 6001

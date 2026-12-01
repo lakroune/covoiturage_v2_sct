@@ -1,0 +1,6 @@
+$kind: http-request
+name: Rechercher des conducteurs par nom
+url: http://localhost:8080/api/v1/conducteurs/search?nom=El%20Amrani
+method: GET
+description: Retourne les conducteurs dont le nom correspond au paramètre nom.
+order: 4004

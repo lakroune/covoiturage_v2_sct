@@ -1,0 +1,6 @@
+$kind: http-request
+name: Rechercher un conducteur par email
+url: http://localhost:8080/api/v1/conducteurs/search?email=conducteur@example.com
+method: GET
+description: Retourne le conducteur associé à l'adresse email indiquée.
+order: 4005

@@ -1,0 +1,17 @@
+$kind: http-request
+name: Consulter l'historique des réservations
+url: http://localhost:8080/api/v1/passagers/1/reservations
+method: GET
+description: |-
+  Retourne toutes les réservations associées au passager indiqué.
+
+  Remplacer `1` par l'identifiant réel du passager.
+
+  Réponses principales :
+
+  - 200 : historique récupéré avec succès
+      
+  - 404 : passager introuvable
+      
+  - 500 : erreur interne du serveur
+order: 3006

@@ -1,0 +1,19 @@
+$kind: http-request
+url: http://localhost:8080/api/v1/auth/register/passager
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"nom\": \"hasani\",\r
+
+    \  \"prenom\": \"mouhssin\",\r
+
+    \  \"email\": \"hasajdm@example.com\",\r
+
+    \  \"password\": \"12121212\",\r
+
+    \  \"telephone\": \"1212121212\"\r
+
+    }"
+order: 2000
