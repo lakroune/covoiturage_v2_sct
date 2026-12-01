@@ -25,6 +25,7 @@ import ma.youcode.covoiturage.repositories.TrajetRepository;
 import ma.youcode.covoiturage.repositories.VehiculeRepository;
 import ma.youcode.covoiturage.services.ConducteurService;
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
 @RequiredArgsConstructor
@@ -37,6 +38,7 @@ public class ConducteurServiceImpl implements ConducteurService {
     private final VehiculeMapper vehiculeMapper;
     private final TrajetRepository trajetRepository;
     private final TrajetMapper trajetMapper;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public ConducteurResponse create(ConducteurRequest request) {
@@ -53,6 +55,7 @@ public class ConducteurServiceImpl implements ConducteurService {
         }
 
         Conducteur conducteur = conducteurMapper.toEntity(request);
+        conducteur.setPassword(passwordEncoder.encode(request.getPassword()));
         Conducteur savedConducteur = conducteurRepository.save(conducteur);
         log.info("Conducteur créé avec succès, id=", savedConducteur.getId());
         return conducteurMapper.toResponse(savedConducteur);

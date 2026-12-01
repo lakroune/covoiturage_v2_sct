@@ -11,6 +11,7 @@ public interface ConducteurMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "vehicules", ignore = true)
+    @Mapping(target = "password", source = "password")
     Conducteur toEntity(ConducteurRequest request);
 
     ConducteurResponse toResponse(Conducteur conducteur);

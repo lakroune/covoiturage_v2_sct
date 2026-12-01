@@ -16,6 +16,7 @@ import ma.youcode.covoiturage.mappers.ReservationMapper;
 import ma.youcode.covoiturage.repositories.PassagerRepository;
 import ma.youcode.covoiturage.services.PassagerService;
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +25,7 @@ public class PassagerServiceImpl implements PassagerService {
 
     private final PassagerRepository passagerRepository;
     private final PassagerMapper passagerMapper;
+    private final PasswordEncoder passwordEncoder;
     private final ReservationMapper reservationMapper;
 
     @Override
@@ -38,6 +40,7 @@ public class PassagerServiceImpl implements PassagerService {
         }
 
         Passager passager = passagerMapper.toEntity(request);
+        passager.setPassword(passwordEncoder.encode(request.getPassword()));
         Passager savedPassager = passagerRepository.save(passager);
         return passagerMapper.toResponse(savedPassager);
     }

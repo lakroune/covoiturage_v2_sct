@@ -11,6 +11,7 @@ public interface PassagerMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "reservations", ignore = true)
+    @Mapping(target = "password", source = "password")
     Passager toEntity(PassagerRequest request);
 
     PassagerResponse toResponse(Passager passager);
