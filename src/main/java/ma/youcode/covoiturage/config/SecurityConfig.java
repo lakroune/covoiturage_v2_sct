@@ -25,8 +25,6 @@ public class SecurityConfig {
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST,
-                                "/api/v1/conducteurs",
-                                "/api/v1/passagers",
                                 "/api/auth/register/conducteur",
                                 "/api/auth/register/passager").permitAll()
                         .requestMatchers(
