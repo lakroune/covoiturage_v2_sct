@@ -9,6 +9,7 @@ import ma.youcode.covoiturage.dtos.requests.PassagerRequestUpdate;
 import ma.youcode.covoiturage.dtos.responses.PassagerResponse;
 import ma.youcode.covoiturage.dtos.responses.ReservationResponse;
 import ma.youcode.covoiturage.entities.Passager;
+import ma.youcode.covoiturage.enums.Role;
 import ma.youcode.covoiturage.exceptions.ConflictException;
 import ma.youcode.covoiturage.exceptions.ResourceNotFoundException;
 import ma.youcode.covoiturage.mappers.PassagerMapper;
@@ -41,6 +42,7 @@ public class PassagerServiceImpl implements PassagerService {
 
         Passager passager = passagerMapper.toEntity(request);
         passager.setPassword(passwordEncoder.encode(request.getPassword()));
+        passager.setRole(Role.PASSAGER);
         Passager savedPassager = passagerRepository.save(passager);
         return passagerMapper.toResponse(savedPassager);
     }

@@ -48,7 +48,7 @@ public class SecurityConfig {
         return username -> utilisateurRepository.findByEmail(username)
                 .map(utilisateur -> User.withUsername(utilisateur.getEmail())
                         .password(utilisateur.getPassword())
-                        .roles("USER")
+                        .roles(utilisateur.getRole().name())
                         .build())
                 .orElseThrow(() -> new UsernameNotFoundException(
                         "Utilisateur introuvable"));
