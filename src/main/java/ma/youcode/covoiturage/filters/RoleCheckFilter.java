@@ -22,23 +22,47 @@ public class RoleCheckFilter extends OncePerRequestFilter {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (authentication != null
-                && authentication.isAuthenticated()
-                && !(authentication instanceof AnonymousAuthenticationToken)
-                && !hasSupportedRole(authentication)) {
+        if (isAuthenticatedUser(authentication)
+                && (!hasSupportedRole(authentication)
+                || requiresConducteurRole(request)
+                && !hasRole(authentication, "ROLE_CONDUCTEUR"))) {
             response.sendError(
                     HttpServletResponse.SC_FORBIDDEN,
-                    "Le rôle de l'utilisateur est invalide");
+                    "Le rôle de l'utilisateur ne permet pas cet accès");
             return;
         }
 
         filterChain.doFilter(request, response);
     }
 
-    private boolean hasSupportedRole(Authentication authentication) {
+    private boolean isAuthenticatedUser(Authentication authentication) {
+        return authentication != null
+                && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken);
+    }
+
+    private boolean requiresConducteurRole(HttpServletRequest request) {
+        String path = request.getRequestURI();
+
+        boolean vehiculeEndpoint = path.equals("/api/v1/vehicules")
+                || path.startsWith("/api/v1/vehicules/");
+
+        boolean trajetWriteEndpoint = (path.equals("/api/v1/trajets")
+                || path.startsWith("/api/v1/trajets/"))
+                && (request.getMethod().equals("POST")
+                || request.getMethod().equals("PATCH"));
+
+        return vehiculeEndpoint || trajetWriteEndpoint;
+    }
+
+    private boolean hasRole(Authentication authentication, String expectedRole) {
         return authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
-                .anyMatch(role -> role.equals("ROLE_PASSAGER")
-                        || role.equals("ROLE_CONDUCTEUR"));
+                .anyMatch(expectedRole::equals);
+    }
+
+    private boolean hasSupportedRole(Authentication authentication) {
+        return hasRole(authentication, "ROLE_PASSAGER")
+                || hasRole(authentication, "ROLE_CONDUCTEUR");
     }
 }
