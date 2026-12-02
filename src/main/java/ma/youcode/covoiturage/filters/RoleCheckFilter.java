@@ -13,7 +13,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 public class RoleCheckFilter extends OncePerRequestFilter {
-
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -25,7 +24,9 @@ public class RoleCheckFilter extends OncePerRequestFilter {
         if (isAuthenticatedUser(authentication)
                 && (!hasSupportedRole(authentication)
                 || requiresConducteurRole(request)
-                && !hasRole(authentication, "ROLE_CONDUCTEUR"))) {
+                && !hasRole(authentication, "ROLE_CONDUCTEUR")
+                || requiresPassagerRole(request)
+                && !hasRole(authentication, "ROLE_PASSAGER"))) {
             response.sendError(
                     HttpServletResponse.SC_FORBIDDEN,
                     "Le rôle de l'utilisateur ne permet pas cet accès");
@@ -44,6 +45,9 @@ public class RoleCheckFilter extends OncePerRequestFilter {
     private boolean requiresConducteurRole(HttpServletRequest request) {
         String path = request.getRequestURI();
 
+        boolean conducteurEndpoint = path.equals("/api/v1/conducteurs")
+                || path.startsWith("/api/v1/conducteurs/");
+
         boolean vehiculeEndpoint = path.equals("/api/v1/vehicules")
                 || path.startsWith("/api/v1/vehicules/");
 
@@ -52,7 +56,15 @@ public class RoleCheckFilter extends OncePerRequestFilter {
                 && (request.getMethod().equals("POST")
                 || request.getMethod().equals("PATCH"));
 
-        return vehiculeEndpoint || trajetWriteEndpoint;
+        return conducteurEndpoint || vehiculeEndpoint || trajetWriteEndpoint;
+    }
+
+    private boolean requiresPassagerRole(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return path.equals("/api/v1/passagers")
+                || path.startsWith("/api/v1/passagers/")
+                || path.equals("/api/v1/reservations")
+                || path.startsWith("/api/v1/reservations/");
     }
 
     private boolean hasRole(Authentication authentication, String expectedRole) {
