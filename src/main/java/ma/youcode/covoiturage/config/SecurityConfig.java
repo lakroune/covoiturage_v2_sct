@@ -7,17 +7,19 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import ma.youcode.covoiturage.repositories.UtilisateurRepository;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+import ma.youcode.covoiturage.filters.RequestLoggingFilter;
+import ma.youcode.covoiturage.filters.RoleCheckFilter;
 
 @Configuration
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            RequestLoggingFilter requestLoggingFilter,
+            RoleCheckFilter roleCheckFilter) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session
@@ -29,24 +31,25 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html").permitAll()
                         .anyRequest().authenticated())
-                .httpBasic(httpBasic -> { });
+                .httpBasic(httpBasic -> { })
+                .addFilterBefore(requestLoggingFilter, BasicAuthenticationFilter.class)
+                .addFilterAfter(roleCheckFilter, BasicAuthenticationFilter.class);
 
         return http.build();
     }
 
     @Bean
-    PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+    RequestLoggingFilter requestLoggingFilter() {
+        return new RequestLoggingFilter();
     }
 
     @Bean
-    UserDetailsService userDetailsService(UtilisateurRepository utilisateurRepository) {
-        return username -> utilisateurRepository.findByEmail(username)
-                .map(utilisateur -> User.withUsername(utilisateur.getEmail())
-                        .password(utilisateur.getPassword())
-                        .roles(utilisateur.getRole().name())
-                        .build())
-                .orElseThrow(() -> new UsernameNotFoundException(
-                        "Utilisateur introuvable"));
+    RoleCheckFilter roleCheckFilter() {
+        return new RoleCheckFilter();
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 }
