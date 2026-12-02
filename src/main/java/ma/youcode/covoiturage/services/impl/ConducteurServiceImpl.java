@@ -47,6 +47,11 @@ public class ConducteurServiceImpl implements ConducteurService {
             throw new ConflictException("L'email doit être unique.");
         }
 
+        if (conducteurRepository.existsByTelephone(request.getTelephone())) {
+            log.warn("Création refusée : téléphone déjà utilisé");
+            throw new ConflictException("Le téléphone doit être unique.");
+        }
+
         if (conducteurRepository.existsByNumeroPermis(request.getNumeroPermis())) {
             log.warn("Création refusée : numéro de permis déjà utilisé");
             throw new ConflictException("Le numéro de permis doit être unique.");

@@ -12,6 +12,8 @@ public interface ConducteurRepository extends JpaRepository<Conducteur, Long> {
 
     boolean existsByNumeroPermis(String numeroPermis);
 
+    boolean existsByTelephone(String telephone);
+
     Optional<Conducteur> findByEmail(String email);
 
     List<Conducteur> findByNomContainingIgnoreCase(String nom);
