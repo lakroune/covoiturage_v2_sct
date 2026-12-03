@@ -15,6 +15,7 @@ import ma.youcode.covoiturage.enums.StatutReservation;
 import ma.youcode.covoiturage.enums.StatutTrajet;
 import ma.youcode.covoiturage.exceptions.BusinessException;
 import ma.youcode.covoiturage.exceptions.ConflictException;
+import ma.youcode.covoiturage.exceptions.ForbiddenException;
 import ma.youcode.covoiturage.exceptions.ResourceNotFoundException;
 import ma.youcode.covoiturage.mappers.ReservationMapper;
 import ma.youcode.covoiturage.repositories.PassagerRepository;
@@ -22,6 +23,8 @@ import ma.youcode.covoiturage.repositories.PointArretRepository;
 import ma.youcode.covoiturage.repositories.ReservationRepository;
 import ma.youcode.covoiturage.repositories.TrajetRepository;
 import ma.youcode.covoiturage.services.ReservationService;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -44,6 +47,8 @@ public class ReservationServiceImpl implements ReservationService {
         Passager passager = passagerRepository.findById(request.getPassagerId())
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Passager introuvable avec l'identifiant : " + request.getPassagerId()));
+
+        verifyCurrentPassager(passager);
 
 
 
@@ -116,6 +121,8 @@ public class ReservationServiceImpl implements ReservationService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Reservation introuvable avec l'identifiant : " + id));
 
+        verifyCurrentPassager(reservation.getPassager());
+
         log.info("Reservation recuperee, id={}", id);
         return reservationMapper.toResponse(reservation);
     }
@@ -125,6 +132,8 @@ public class ReservationServiceImpl implements ReservationService {
         Passager passager = passagerRepository.findById(passagerId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Passager introuvable avec l'identifiant : " + passagerId));
+
+        verifyCurrentPassager(passager);
 
         List<ReservationResponse> reservations = passager.getReservations().stream()
                 .map(reservationMapper::toResponse)
@@ -140,6 +149,8 @@ public class ReservationServiceImpl implements ReservationService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Reservation introuvable avec l'identifiant : " + id));
 
+        verifyCurrentPassager(reservation.getPassager());
+
         if (reservation.getStatut() == StatutReservation.ANNULEE) {
             throw new ConflictException("La reservation est déjà annulée");
         }
@@ -154,5 +165,14 @@ public class ReservationServiceImpl implements ReservationService {
         Reservation cancelledReservation = reservationRepository.save(reservation);
         log.info("Reservation annulee avec succes, id={}", id);
         return reservationMapper.toResponse(cancelledReservation);
+    }
+
+    private void verifyCurrentPassager(Passager passager) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null
+                || !authentication.getName().equals(passager.getEmail())) {
+            throw new ForbiddenException(
+                    "Vous ne pouvez gérer que vos propres réservations.");
+        }
     }
 }
