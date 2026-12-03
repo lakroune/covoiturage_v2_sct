@@ -15,6 +15,7 @@ import ma.youcode.covoiturage.dtos.responses.TrajetResponse;
 import ma.youcode.covoiturage.dtos.responses.VehiculeResponse;
 import ma.youcode.covoiturage.services.ConducteurService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -32,20 +33,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 public class ConducteurController {
     private final ConducteurService conducteurService;
 
-    @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Créer un conducteur", description = "Crée un nouveau conducteur avec ses informations personnelles et professionnelles.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Conducteur créé avec succès"),
-            @ApiResponse(responseCode = "400", description = "Données invalides"),
-            @ApiResponse(responseCode = "409", description = "L'email ou le numéro de permis existe déjà")
-    })
-    public ConducteurResponse create(@Valid @RequestBody ConducteurRequest request) {
-        return conducteurService.create(request);
-    }
-
-
-
-    
 
     @GetMapping
     @Operation(
@@ -78,7 +65,7 @@ public class ConducteurController {
     }
 
 
-
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @PutMapping("/{id}")
     @Operation(
             summary = "Modifier le profil d'un conducteur",
@@ -132,6 +119,7 @@ public class ConducteurController {
 
 
 
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @GetMapping("/{id}/vehicules")
     @Operation(
             summary = "Consulter les véhicules d'un conducteur",
@@ -149,6 +137,7 @@ public class ConducteurController {
 
 
 
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @GetMapping("/{id}/trajets")
     @Operation(
             summary = "Consulter les trajets d'un conducteur",
