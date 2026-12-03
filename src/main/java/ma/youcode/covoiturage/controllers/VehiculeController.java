@@ -13,6 +13,7 @@ import ma.youcode.covoiturage.dtos.requests.VehiculeRequestUpdate;
 import ma.youcode.covoiturage.dtos.responses.VehiculeResponse;
 import ma.youcode.covoiturage.services.VehiculeService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,6 +33,7 @@ public class VehiculeController {
 
     private final VehiculeService vehiculeService;
 
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @PostMapping
     @Operation(
             summary = "Ajouter un véhicule",
@@ -48,6 +50,7 @@ public class VehiculeController {
         return vehiculeService.create(request);
     }
 
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @GetMapping("/{id}")
     @Operation(
             summary = "Consulter un véhicule",
@@ -62,6 +65,7 @@ public class VehiculeController {
         return vehiculeService.findById(id);
     }
 
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @GetMapping(params = "conducteurId")
     @Operation(
             summary = "Lister les véhicules d'un conducteur",
@@ -76,6 +80,7 @@ public class VehiculeController {
         return vehiculeService.findByConducteurId(conducteurId);
     }
 
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @PutMapping("/{id}")
     @Operation(
             summary = "Modifier un véhicule",
@@ -93,6 +98,7 @@ public class VehiculeController {
         return vehiculeService.update(id, request);
     }
 
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @DeleteMapping("/{id}")
     @Operation(
             summary = "Supprimer un véhicule",
