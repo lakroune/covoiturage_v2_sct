@@ -12,6 +12,7 @@ import ma.youcode.covoiturage.dtos.requests.ReservationRequest;
 import ma.youcode.covoiturage.dtos.responses.ReservationResponse;
 import ma.youcode.covoiturage.services.ReservationService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,6 +31,7 @@ public class ReservationController {
 
     private final ReservationService reservationService;
 
+    @PreAuthorize("hasRole('PASSAGER')")
     @PostMapping
     @Operation(
             summary = "Créer une réservation",
@@ -46,11 +48,13 @@ public class ReservationController {
         return reservationService.create(request);
     }
 
+    @PreAuthorize("hasRole('PASSAGER')")
     @GetMapping("/{id}")
     public ReservationResponse findById(@PathVariable Long id) {
         return reservationService.findById(id);
     }
 
+    @PreAuthorize("hasRole('PASSAGER')")
     @GetMapping(params = "passagerId")
     @Operation(
             summary = "Consulter les réservations d'un passager",
@@ -65,6 +69,7 @@ public class ReservationController {
         return reservationService.findByPassagerId(passagerId);
     }
 
+    @PreAuthorize("hasRole('PASSAGER')")
     @PatchMapping("/{id}/annuler")
     @Operation(
             summary = "Annuler une réservation",
