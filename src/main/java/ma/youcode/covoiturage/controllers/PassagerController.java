@@ -14,6 +14,7 @@ import ma.youcode.covoiturage.dtos.responses.PassagerResponse;
 import ma.youcode.covoiturage.dtos.responses.ReservationResponse;
 import ma.youcode.covoiturage.services.PassagerService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -31,19 +32,7 @@ public class PassagerController {
 
     private final PassagerService passagerService;
 
-    @Operation(
-            summary = "Créer un passager",
-            description = "Crée un nouveau passager avec ses informations personnelles.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Passager créé avec succès"),
-            @ApiResponse(responseCode = "400", description = "Données invalides"),
-            @ApiResponse(responseCode = "409", description = "L'email existe déjà"),
-            @ApiResponse(responseCode = "500", description = "Erreur interne du serveur")
-    })
-    @ResponseStatus(HttpStatus.OK)
-    public PassagerResponse create(@Valid @RequestBody PassagerRequest request) {
-        return passagerService.create(request);
-    }
+
 
     @GetMapping
     @Operation(
@@ -72,6 +61,10 @@ public class PassagerController {
         return passagerService.findById(id);
     }
 
+
+
+    
+    @PreAuthorize("hasRole('PASSAGER')")
     @PutMapping("/{id}")
     @Operation(
             summary = "Modifier le profil d'un passager",
@@ -88,6 +81,8 @@ public class PassagerController {
         return passagerService.update(id, request);
     }
 
+
+
     @GetMapping(value = "/search", params = "email")
     @Operation(
             summary = "Rechercher un passager par email",
@@ -102,6 +97,7 @@ public class PassagerController {
         return passagerService.searchByEmail(email);
     }
 
+    @PreAuthorize("hasRole('PASSAGER')")
     @GetMapping("/{id}/reservations")
     @Operation(
             summary = "Consulter l'historique des réservations",
