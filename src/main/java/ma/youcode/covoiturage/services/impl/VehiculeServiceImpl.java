@@ -116,6 +116,14 @@ public class VehiculeServiceImpl implements VehiculeService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Véhicule introuvable avec l'identifiant : " + id));
 
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Conducteur conducteurConnecte = conducteurRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new ResourceNotFoundException("Conducteur connecté introuvable."));
+
+        if (!vehicule.getConducteur().getId().equals(conducteurConnecte.getId())) {
+            throw new ForbiddenException("Vous ne pouvez supprimer que votre propre véhicule.");
+        }
+
         if (!vehicule.getTrajets().isEmpty()) {
             throw new ConflictException(
                     "Impossible de supprimer le véhicule car il est associé à un trajet.");
