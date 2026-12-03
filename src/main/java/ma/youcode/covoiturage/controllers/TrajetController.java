@@ -12,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import ma.youcode.covoiturage.dtos.requests.TrajetRequest;
 import ma.youcode.covoiturage.dtos.responses.PointArretResponse;
 import ma.youcode.covoiturage.dtos.responses.ReservationResponse;
@@ -37,6 +38,7 @@ public class TrajetController {
 
     private final TrajetService trajetService;
 
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @PostMapping
     @Operation(
             summary = "Publier un trajet",
@@ -69,6 +71,7 @@ public class TrajetController {
 
 
     
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @GetMapping(params = "conducteurId")
     @Operation(
             summary = "Lister les trajets d'un conducteur",
@@ -97,6 +100,7 @@ public class TrajetController {
         return trajetService.findPointsArret(id);
     }
 
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @GetMapping("/{id}/reservations")
     @Operation(
             summary = "Consulter les réservations d'un trajet",
@@ -132,11 +136,13 @@ public class TrajetController {
                 villeDepart, villeArrivee, date, nombrePlaces, prixMax, pageable);
     }
 
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @PatchMapping("/{id}/terminer")
     public TrajetResponse terminer(@PathVariable Long id) {
         return trajetService.terminer(id);
     }
 
+    @PreAuthorize("hasRole('CONDUCTEUR')")
     @PatchMapping("/{id}/annuler")
     @Operation(
             summary = "Annuler un trajet",
