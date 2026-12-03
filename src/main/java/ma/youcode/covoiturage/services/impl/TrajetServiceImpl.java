@@ -29,8 +29,12 @@ import ma.youcode.covoiturage.mappers.TrajetMapper;
 import ma.youcode.covoiturage.mappers.PointArretMapper;
 import ma.youcode.covoiturage.mappers.ReservationMapper;
 import ma.youcode.covoiturage.repositories.PointArretRepository;
+import ma.youcode.covoiturage.repositories.ConducteurRepository;
 import ma.youcode.covoiturage.repositories.TrajetRepository;
 import ma.youcode.covoiturage.repositories.VehiculeRepository;
+import ma.youcode.covoiturage.exceptions.ForbiddenException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import ma.youcode.covoiturage.services.TrajetService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +46,7 @@ public class TrajetServiceImpl implements TrajetService {
 
     private final TrajetRepository trajetRepository;
     private final PointArretRepository pointArretRepository;
+    private final ConducteurRepository conducteurRepository;
     private final VehiculeRepository vehiculeRepository;
     private final TrajetMapper trajetMapper;
     private final PointArretMapper pointArretMapper;
@@ -53,6 +58,8 @@ public class TrajetServiceImpl implements TrajetService {
         Vehicule vehicule = vehiculeRepository.findById(request.getVehiculeId())
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Vehicule introuvable avec l'identifiant : " + request.getVehiculeId()));
+
+        verifyCurrentConducteur(vehicule.getConducteur().getEmail());
 
         if (request.getPlacesProposees() > vehicule.getCapacite()) {
             throw new BusinessException(
@@ -145,6 +152,15 @@ public class TrajetServiceImpl implements TrajetService {
 
     @Override
     public List<TrajetResponse> findByConducteurId(Long conducteurId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Long conducteurConnecteId = conducteurRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new ResourceNotFoundException("Conducteur connecté introuvable."))
+                .getId();
+        if (!conducteurConnecteId.equals(conducteurId)) {
+            throw new ForbiddenException(
+                    "Vous ne pouvez consulter que vos propres trajets.");
+        }
+
         List<TrajetResponse> trajets = trajetRepository.findByVehiculeConducteurId(conducteurId).stream()
                 .map(trajetMapper::toResponse)
                 .toList();
@@ -170,6 +186,8 @@ public class TrajetServiceImpl implements TrajetService {
         Trajet trajet = trajetRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Trajet introuvable avec l'identifiant : " + id));
+
+        verifyCurrentConducteur(trajet.getVehicule().getConducteur().getEmail());
 
         List<ReservationResponse> reservations = trajet.getReservations().stream()
                 .map(reservationMapper::toResponse)
@@ -216,6 +234,8 @@ public class TrajetServiceImpl implements TrajetService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Trajet introuvable avec l'identifiant : " + id));
 
+        verifyCurrentConducteur(trajet.getVehicule().getConducteur().getEmail());
+
         if (trajet.getStatut() == StatutTrajet.TERMINE) {
             throw new ConflictException("Le trajet est déjà terminé");
         }
@@ -244,6 +264,8 @@ public class TrajetServiceImpl implements TrajetService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Trajet introuvable avec l'identifiant : " + id));
 
+        verifyCurrentConducteur(trajet.getVehicule().getConducteur().getEmail());
+
         if (trajet.getStatut() == StatutTrajet.ANNULE) {
             throw new ConflictException("Le trajet est déjà annulé");
         }
@@ -265,6 +287,13 @@ public class TrajetServiceImpl implements TrajetService {
         Trajet trajetAnnule = trajetRepository.save(trajet);
         log.info("Trajet annule avec succes, id={}", id);
         return trajetMapper.toResponse(trajetAnnule);
+    }
+
+    private void verifyCurrentConducteur(String ownerEmail) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.getName().equals(ownerEmail)) {
+            throw new ForbiddenException("Vous ne pouvez gérer que vos propres trajets.");
+        }
     }
 
 }
