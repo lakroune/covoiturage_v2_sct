@@ -67,14 +67,14 @@ public class RoleCheckFilter extends OncePerRequestFilter {
                 || path.startsWith("/api/v1/reservations/");
     }
 
-    private boolean hasRole(Authentication authentication, String expectedRole) {
+    private boolean hasRole(Authentication authentication, String  roleAuth) {
         return authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .anyMatch(expectedRole::equals);
+                .map(authority -> authority.getAuthority())
+                .anyMatch(role -> role.equals(roleAuth));
     }
 
-    private boolean hasSupportedRole(Authentication authentication) {
-        return hasRole(authentication, "ROLE_PASSAGER")
-                || hasRole(authentication, "ROLE_CONDUCTEUR");
+    private boolean hasSupportedRole(Authentication auth) {
+        return hasRole(auth, "ROLE_PASSAGER")
+                || hasRole(auth, "ROLE_CONDUCTEUR");
     }
 }
