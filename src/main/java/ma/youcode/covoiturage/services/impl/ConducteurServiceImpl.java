@@ -12,6 +12,7 @@ import ma.youcode.covoiturage.dtos.responses.VehiculeResponse;
 import ma.youcode.covoiturage.entities.Conducteur;
 import ma.youcode.covoiturage.enums.Role;
 import ma.youcode.covoiturage.exceptions.ConflictException;
+import ma.youcode.covoiturage.exceptions.ForbiddenException;
 import ma.youcode.covoiturage.exceptions.ResourceNotFoundException;
 import ma.youcode.covoiturage.mappers.ConducteurMapper;
 import ma.youcode.covoiturage.mappers.VehiculeMapper;
@@ -22,6 +23,8 @@ import ma.youcode.covoiturage.repositories.UtilisateurRepository;
 import ma.youcode.covoiturage.repositories.VehiculeRepository;
 import ma.youcode.covoiturage.services.ConducteurService;
 import org.springframework.stereotype.Service;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
@@ -90,6 +93,8 @@ public class ConducteurServiceImpl implements ConducteurService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Conducteur introuvable avec l'identifiant : " + id));
 
+        verifyCurrentConducteur(conducteur);
+
         conducteur.setNom(request.getNom());
         conducteur.setPrenom(request.getPrenom());
         conducteur.setTelephone(request.getTelephone());
@@ -105,6 +110,8 @@ public class ConducteurServiceImpl implements ConducteurService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Conducteur introuvable avec l'identifiant : " + id));
 
+        verifyCurrentConducteur(conducteur);
+
         conducteurRepository.delete(conducteur);
         log.info("Conducteur supprime avec succes, id={}", id);
     }
@@ -114,6 +121,8 @@ public class ConducteurServiceImpl implements ConducteurService {
         conducteurRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Conducteur introuvable avec l'identifiant : " + id));
+
+        verifyCurrentConducteur(id);
 
         List<VehiculeResponse> vehicules = vehiculeRepository.findByConducteurId(id).stream()
                 .map(vehiculeMapper::toResponse)
@@ -127,6 +136,8 @@ public class ConducteurServiceImpl implements ConducteurService {
         conducteurRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Conducteur introuvable avec l'identifiant : " + id));
+
+        verifyCurrentConducteur(id);
 
         List<TrajetResponse> trajets = trajetRepository.findByVehiculeConducteurId(id).stream()
                 .map(trajetMapper::toResponse)
@@ -152,5 +163,21 @@ public class ConducteurServiceImpl implements ConducteurService {
                 .toList();
         log.info("Recherche de conducteurs par nom terminee, nombre={}", conducteurs.size());
         return conducteurs;
+    }
+
+    private void verifyCurrentConducteur(Conducteur conducteur) {
+        verifyCurrentConducteur(conducteur.getId());
+    }
+
+    private void verifyCurrentConducteur(Long conducteurId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Conducteur conducteurConnecte = authentication == null
+                ? null
+                : conducteurRepository.findByEmail(authentication.getName()).orElse(null);
+
+        if (conducteurConnecte == null || !conducteurConnecte.getId().equals(conducteurId)) {
+            throw new ForbiddenException(
+                    "Vous ne pouvez gérer que votre propre profil de conducteur.");
+        }
     }
 }
