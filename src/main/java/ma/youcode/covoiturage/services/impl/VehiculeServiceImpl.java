@@ -8,6 +8,7 @@ import ma.youcode.covoiturage.dtos.responses.VehiculeResponse;
 import ma.youcode.covoiturage.entities.Conducteur;
 import ma.youcode.covoiturage.entities.Vehicule;
 import ma.youcode.covoiturage.exceptions.ConflictException;
+import ma.youcode.covoiturage.exceptions.ForbiddenException;
 import ma.youcode.covoiturage.exceptions.ResourceNotFoundException;
 import ma.youcode.covoiturage.mappers.VehiculeMapper;
 import ma.youcode.covoiturage.repositories.ConducteurRepository;
@@ -15,6 +16,8 @@ import ma.youcode.covoiturage.repositories.VehiculeRepository;
 import ma.youcode.covoiturage.services.VehiculeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -57,9 +60,15 @@ public class VehiculeServiceImpl implements VehiculeService {
 
     @Override
     public List<VehiculeResponse> findByConducteurId(Long conducteurId) {
-        conducteurRepository.findById(conducteurId)
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Conducteur conducteurConnecte = conducteurRepository.findByEmail(authentication.getName())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Conducteur introuvable avec l'identifiant : " + conducteurId));
+                        "Conducteur connecté introuvable."));
+
+        if (!conducteurConnecte.getId().equals(conducteurId)) {
+            throw new ForbiddenException(
+                    "Vous ne pouvez consulter que les véhicules de votre propre profil.");
+        }
 
         List<VehiculeResponse> vehicules = vehiculeRepository.findByConducteurId(conducteurId).stream()
                 .map(vehiculeMapper::toResponse)
@@ -75,6 +84,14 @@ public class VehiculeServiceImpl implements VehiculeService {
         Vehicule vehicule = vehiculeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Véhicule introuvable avec l'identifiant : " + id));
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Conducteur conducteurConnecte = conducteurRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new ResourceNotFoundException("Conducteur connecté introuvable."));
+
+        if (!vehicule.getConducteur().getId().equals(conducteurConnecte.getId())) {
+            throw new ForbiddenException("Vous ne pouvez modifier que votre propre véhicule.");
+        }
 
         if (vehiculeRepository.existsByImmatriculationAndIdNot(
                 request.getImmatriculation(), id)) {
