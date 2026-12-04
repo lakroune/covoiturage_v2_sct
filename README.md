@@ -91,12 +91,12 @@ L'API est accessible sous `/api/v1`.
 
 | Méthode | Endpoint | Fonctionnalité |
 |---|---|---|
-| POST | `/conducteurs` | Créer un conducteur |
+| POST | `/auth/register/conducteur` | Inscrire un conducteur |
 | GET | `/conducteurs` | Lister les conducteurs |
 | GET | `/conducteurs/{id}` | Consulter un conducteur |
 | PUT | `/conducteurs/{id}` | Modifier un profil conducteur |
 | GET | `/conducteurs/search?email=...` | Rechercher par e-mail |
-| POST | `/passagers` | Créer un passager |
+| POST | `/auth/register/passager` | Inscrire un passager |
 | GET | `/passagers` | Lister les passagers |
 | GET | `/passagers/{id}` | Consulter un passager |
 | PUT | `/passagers/{id}` | Modifier un profil passager |
@@ -120,7 +120,113 @@ L'API est accessible sous `/api/v1`.
 
 Swagger UI : [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
 
-## 7. Exemple de publication d'un trajet
+## 7. Sécurité et authentification
+
+L'application utilise Spring Security avec une authentification **HTTP Basic** et des sessions stateless.
+
+- Les endpoints `/api/v1/auth/**` sont publics afin de permettre l'inscription des conducteurs et des passagers.
+- Les endpoints Swagger/OpenAPI sont publics : `/v3/api-docs/**`, `/swagger-ui/**` et `/swagger-ui.html`.
+- Tous les autres endpoints nécessitent une authentification HTTP Basic.
+- L'identifiant utilisé est l'adresse e-mail de l'utilisateur.
+- Le mot de passe est stocké sous forme de hash BCrypt et n'est jamais enregistré en clair.
+- L'authentification ne passe pas par un endpoint `/login` JSON et aucun token JWT n'est généré actuellement.
+
+Dans Postman, sélectionner `Authorization > Basic Auth`, puis renseigner l'e-mail et le mot de passe de l'utilisateur :
+
+```text
+Username: passager@example.com
+Password: password123
+```
+
+Exemple d'inscription publique :
+
+```http
+POST http://localhost:8080/api/v1/auth/register/passager
+Content-Type: application/json
+```
+
+```json
+{
+  "nom": "Hasani",
+  "prenom": "Mouhssin",
+  "email": "passager@example.com",
+  "password": "password123",
+  "telephone": "0612345678"
+}
+```
+
+Après l'inscription, utiliser le même e-mail et le même mot de passe en Basic Auth pour appeler les endpoints protégés.
+
+### Fondamentaux de la sécurité Web
+
+La sécurité Web repose principalement sur les principes suivants :
+
+- **Authentification** : vérifier l'identité de l'utilisateur.
+- **Autorisation** : vérifier si l'utilisateur authentifié peut accéder à une ressource.
+- **Confidentialité** : protéger les identifiants et les données pendant le transport avec HTTPS en production.
+- **Intégrité** : empêcher la modification des données pendant leur transmission.
+- **Gestion des mots de passe** : ne jamais stocker un mot de passe en clair ; utiliser un algorithme de hash adapté comme BCrypt.
+- **Moindre privilège** : donner uniquement les permissions nécessaires à chaque rôle.
+- **Protection des sessions** : utiliser des sessions stateless ou des tokens avec une durée de vie et une révocation maîtrisées.
+
+HTTP Basic Auth encode les identifiants dans l'en-tête `Authorization`. Cet encodage n'est pas un chiffrement : HTTPS est donc obligatoire en production. Dans ce projet, les mots de passe sont protégés en base avec BCrypt et l'API fonctionne sans session serveur.
+
+### Fonctionnement de Spring Security dans ce projet
+
+La configuration de [SecurityConfig.java](src/main/java/ma/youcode/covoiturage/config/SecurityConfig.java) :
+
+1. désactive CSRF pour cette API REST stateless ;
+2. autorise `/api/v1/auth/**` et la documentation Swagger sans authentification ;
+3. exige une authentification pour les autres endpoints ;
+4. active HTTP Basic ;
+5. utilise `CustomUserDetailsService` pour charger l'utilisateur par e-mail ;
+6. utilise `BCryptPasswordEncoder` pour vérifier le mot de passe ;
+7. exécute `RequestLoggingFilter` et `RoleCheckFilter` autour du filtre Basic Authentication.
+
+`@EnableMethodSecurity` permet également d'utiliser, si nécessaire, des annotations comme `@PreAuthorize` au niveau des méthodes de service ou des contrôleurs.
+
+### Architecture Spring Security
+
+```mermaid
+flowchart LR
+    Client[Client ou Postman] --> Chain[SecurityFilterChain]
+    Chain --> Basic[BasicAuthenticationFilter]
+    Basic --> UDS[CustomUserDetailsService]
+    UDS --> Repo[UtilisateurRepository]
+    Repo --> DB[(PostgreSQL)]
+    Basic --> Encoder[BCryptPasswordEncoder]
+    Encoder --> Decision{Authentifié ?}
+    Decision -->|Non| Reject[401 Unauthorized]
+    Decision -->|Oui| Role[RoleCheckFilter / Method Security]
+    Role --> Controller[Controller REST]
+    Controller --> Service[Service métier]
+```
+
+### Flux d'authentification HTTP Basic
+
+```mermaid
+sequenceDiagram
+    participant C as Client/Postman
+    participant S as Spring Security
+    participant U as UserDetailsService
+    participant DB as PostgreSQL
+    participant API as Controller REST
+
+    C->>S: Requête + Authorization: Basic base64(email:password)
+    S->>U: loadUserByUsername(email)
+    U->>DB: Recherche par e-mail
+    DB-->>U: Utilisateur + hash BCrypt + rôle
+    U-->>S: UserDetails
+    S->>S: Vérification BCrypt(password, hash)
+    alt Identifiants invalides
+        S-->>C: 401 Unauthorized
+    else Identifiants valides
+        S->>API: Requête authentifiée
+        API-->>C: Réponse HTTP
+    end
+```
+
+## 8. Exemple de publication d'un trajet
 
 ```json
 {
@@ -149,7 +255,7 @@ Swagger UI : [http://localhost:8080/swagger-ui/index.html](http://localhost:8080
 }
 ```
 
-## 8. Installation et lancement
+## 9. Installation et lancement
 
 ### Prérequis
 
@@ -158,13 +264,41 @@ Swagger UI : [http://localhost:8080/swagger-ui/index.html](http://localhost:8080
 - Docker et Docker Compose ;
 - PostgreSQL 16 si Docker n'est pas utilisé.
 
-### Démarrer PostgreSQL
+### 9.1 Configuration
+
+La configuration principale se trouve dans `src/main/resources/application.properties`. Avant le démarrage, vérifier :
+
+- l'URL JDBC PostgreSQL ;
+- le nom de la base ;
+- l'utilisateur et le mot de passe PostgreSQL ;
+- le port utilisé par l'application ;
+- `spring.jpa.hibernate.ddl-auto` selon l'environnement.
+
+Pour le développement local, les valeurs PostgreSQL utilisées par défaut sont :
+
+```text
+URL          : jdbc:postgresql://localhost:5433/covoiturage
+Utilisateur  : postgres
+Mot de passe : postgres
+```
+
+Ne pas utiliser ces identifiants par défaut en production. Les secrets doivent être fournis par des variables d'environnement ou un gestionnaire de secrets.
+
+### 9.2 Démarrer PostgreSQL
 
 ```bash
 docker compose up -d postgres
 ```
 
-### Lancer l'application
+### 9.3 Installer les dépendances et lancer l'application
+
+Le wrapper Maven télécharge et utilise la version Maven attendue par le projet :
+
+```bash
+./mvnw clean install -DskipTests
+```
+
+Lancer ensuite l'application :
 
 ```bash
 ./mvnw spring-boot:run
@@ -184,7 +318,15 @@ Utilisateur  : postgres
 Mot de passe : postgres
 ```
 
-## 9. Vérification
+### 9.4 Vérifier l'application
+
+Une fois l'application démarrée :
+
+- Swagger UI : [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
+- OpenAPI JSON : [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs)
+- API : `http://localhost:8080/api/v1`
+
+## 10. Vérification
 
 Compiler le projet sans exécuter les tests :
 
