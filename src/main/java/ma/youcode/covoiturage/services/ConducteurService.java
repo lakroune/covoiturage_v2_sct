@@ -22,7 +22,7 @@ public interface ConducteurService {
 
     List<VehiculeResponse> findVehiculesByConducteur(Long id);
 
-    List<TrajetResponse> findTrajetsByConducteur(Long id);
+    List<TrajetResponse> findTrajetsByConducteur();
 
     ConducteurResponse searchByEmail(String email);
 
