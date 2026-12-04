@@ -42,7 +42,7 @@ Controller  ->  Service  ->  Repository  ->  PostgreSQL
 
 Le diagramme de classes est disponible dans [conception-uml/](./conception-uml/) avec une version image et une version modifiable sur Lucidchart.
 
-![Diagramme de classes UML](./conception-uml/Covoiturage%20%E2%80%94%20UML%20-%20Diagramme%20de%20classes%20UML%20%285%29.png)
+![Diagramme de classes UML](./conception-uml/Covoiturage%20%E2%80%94%20UML%20-%20Diagramme%20de%20classes%20UML%20%284%29.png)
 
 
 ## 4. Modèle métier
