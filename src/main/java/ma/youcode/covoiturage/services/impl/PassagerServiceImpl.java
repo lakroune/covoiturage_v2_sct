@@ -11,6 +11,7 @@ import ma.youcode.covoiturage.dtos.responses.ReservationResponse;
 import ma.youcode.covoiturage.entities.Passager;
 import ma.youcode.covoiturage.enums.Role;
 import ma.youcode.covoiturage.exceptions.ConflictException;
+import ma.youcode.covoiturage.exceptions.ForbiddenException;
 import ma.youcode.covoiturage.exceptions.ResourceNotFoundException;
 import ma.youcode.covoiturage.mappers.PassagerMapper;
 import ma.youcode.covoiturage.mappers.ReservationMapper;
@@ -18,6 +19,8 @@ import ma.youcode.covoiturage.repositories.PassagerRepository;
 import ma.youcode.covoiturage.repositories.UtilisateurRepository;
 import ma.youcode.covoiturage.services.PassagerService;
 import org.springframework.stereotype.Service;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
@@ -74,6 +77,8 @@ public class PassagerServiceImpl implements PassagerService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Passager introuvable avec l'identifiant : " + id));
 
+        verifyCurrentPassager(passager);
+
         if (passagerRepository.existsByTelephoneAndIdNot(request.getTelephone(), id)) {
             throw new ConflictException("Le téléphone doit être unique.");
         }
@@ -105,10 +110,21 @@ public class PassagerServiceImpl implements PassagerService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Passager introuvable avec l'identifiant : " + id));
 
+        verifyCurrentPassager(passager);
+
         List<ReservationResponse> reservations = passager.getReservations().stream()
                 .map(reservationMapper::toResponse)
                 .toList();
         log.info("Reservations du passager recuperees, passagerId={}, nombre={}", id, reservations.size());
         return reservations;
+    }
+
+    private void verifyCurrentPassager(Passager passager) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null
+                || !authentication.getName().equals(passager.getEmail())) {
+            throw new ForbiddenException(
+                    "Vous ne pouvez gérer que votre propre profil de passager.");
+        }
     }
 }
