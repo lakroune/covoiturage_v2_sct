@@ -335,3 +335,63 @@ Compiler le projet sans exécuter les tests :
 ```
 
 Tester les endpoints avec Swagger UI ou un client HTTP. Les erreurs de validation et les exceptions métier sont transformées en réponses HTTP par `GlobalExceptionHandler`.
+
+## 11. Tests et validation
+
+### 11.1 Tests unitaires JUnit 5 et Mockito
+
+Les services d'inscription sont testés sans base de données avec JUnit 5 et Mockito :
+
+- inscription valide d'un conducteur ;
+- inscription valide d'un passager ;
+- refus d'une adresse e-mail déjà utilisée avec `ConflictException` ;
+- vérification que le mot de passe est haché avant l'appel au repository ;
+- vérification que le rôle est défini correctement ;
+- vérification que le mot de passe n'est pas présent dans le DTO de réponse.
+
+Lancer uniquement les tests unitaires d'inscription :
+
+```powershell
+$env:JAVA_HOME = "C:\Users\<utilisateur>\.jdks\ms-17.0.21.0.2"
+.\mvnw.cmd '-Dtest=ConducteurServiceImplTest,PassagerServiceImplTest' test
+```
+
+Résultat attendu : **4 tests exécutés, 0 échec, 0 erreur**.
+
+Le test global `contextLoads` démarre toute l'application et nécessite PostgreSQL disponible sur le port configuré (`5433` en développement).
+
+### 11.2 Tests Postman / cURL avec Basic Auth
+
+Après avoir démarré l'application, les inscriptions sont publiques :
+
+```bash
+curl -i -X POST http://localhost:8080/api/v1/auth/register/conducteur \
+  -H "Content-Type: application/json" \
+  -d '{"nom":"El Amrani","prenom":"Yassine","email":"conducteur@example.com","password":"password123","telephone":"0612345678","numeroPermis":"PERMIS-123"}'
+```
+
+```bash
+curl -i -X POST http://localhost:8080/api/v1/auth/register/passager \
+  -H "Content-Type: application/json" \
+  -d '{"nom":"Hasani","prenom":"Mouhssin","email":"passager@example.com","password":"password123","telephone":"0698765432"}'
+```
+
+Pour appeler un endpoint protégé avec HTTP Basic :
+
+```bash
+curl -i -u passager@example.com:password123 \
+  http://localhost:8080/api/v1/passagers
+```
+
+### 11.3 Scénarios de validation
+
+| # | Scénario | Résultat attendu |
+|---:|---|---|
+| 1 | Inscription d'un conducteur valide | `201 Created`, sans mot de passe dans la réponse |
+| 2 | Inscription d'un passager valide | `201 Created` |
+| 3 | Inscription avec un e-mail déjà utilisé | `409 Conflict` |
+| 4 | Inscription avec des données obligatoires manquantes | `400 Bad Request` |
+| 5 | Vérification en base de données | Mot de passe stocké sous forme de hash BCrypt |
+| 6 | Endpoint protégé avec des identifiants valides | `200 OK` |
+| 7 | Endpoint protégé sans authentification | `401 Unauthorized` |
+| 8 | Endpoint protégé avec un mauvais mot de passe | `401 Unauthorized` |

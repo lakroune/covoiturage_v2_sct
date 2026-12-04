@@ -5,5 +5,26 @@ method: POST
 description: Ajoute un véhicule associé à un conducteur.
 body:
   type: json
-  content: "{\r\n    \"marque\": \"Dacia\",\r\n    \"modele\": \"Logan\",\r\n    \"immatriculation\": \"12345-A-1\",\r\n    \"couleur\": \"Blanc\",\r\n    \"capacite\": 5,\r\n    \"conducteurId\": 1\r\n  }"
+  content: "{\r
+
+    \  \"id\": 1,\r
+
+    \  \"marque\": \"Dacia\",\r
+
+    \  \"modele\": \"Logan\",\r
+
+    \  \"immatriculation\": \"TEST-17961679192386\",\r
+
+    \  \"couleur\": \"Blanc\",\r
+
+    \  \"capacite\": 5,\r
+
+    \  \"conducteurId\": 1\r
+
+    }"
+auth:
+  type: basic
+  credentials:
+    username: conducteur.1796166682@exmple.com
+    password: TestPass123!
 order: 6001

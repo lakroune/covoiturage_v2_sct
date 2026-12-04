@@ -5,15 +5,17 @@ body:
   type: json
   content: "{\r
 
-    \  \"nom\": \"hasani\",\r
+    \  \"nom\": \"Test\",\r
 
-    \  \"prenom\": \"mouhssin\",\r
+    \  \"prenom\": \"Conducteur\",\r
 
-    \  \"email\": \"hasajdm@example.com\",\r
+    \  \"email\": \"conducteur.1796166682@exmple.com\",\r
 
-    \  \"password\": \"12121212\",\r
+    \  \"password\": \"TestPass123!\",\r
 
-    \  \"telephone\": \"1212121212\"\r
+    \  \"telephone\": \"0666498682\",\r
+
+    \  \"numeroPermis\": \"PERMIS-179649682\"\r
 
     }"
 order: 1096
