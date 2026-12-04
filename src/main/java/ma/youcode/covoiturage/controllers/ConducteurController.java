@@ -8,7 +8,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
-import ma.youcode.covoiturage.dtos.requests.ConducteurRequest;
 import ma.youcode.covoiturage.dtos.requests.ConducteurRequestUpdate;
 import ma.youcode.covoiturage.dtos.responses.ConducteurResponse;
 import ma.youcode.covoiturage.dtos.responses.TrajetResponse;
@@ -46,7 +45,6 @@ public class ConducteurController {
     public List<ConducteurResponse> findAll() {
         return conducteurService.findAll();
     }
-
 
 
 
@@ -138,7 +136,7 @@ public class ConducteurController {
 
 
     @PreAuthorize("hasRole('CONDUCTEUR')")
-    @GetMapping("/{id}/trajets")
+    @GetMapping("/trajets")
     @Operation(
             summary = "Consulter les trajets d'un conducteur",
             description = "Retourne tous les trajets publiés ou enregistrés par le conducteur indiqué.")
@@ -148,7 +146,7 @@ public class ConducteurController {
             @ApiResponse(responseCode = "500", description = "Erreur interne du serveur")
     })
     @ResponseStatus(HttpStatus.OK)
-    public List<TrajetResponse> findTrajetsByConducteur(@PathVariable Long id) {
-        return conducteurService.findTrajetsByConducteur(id);
+    public List<TrajetResponse> findTrajetsByConducteur() {
+        return conducteurService.findTrajetsByConducteur();
     }
 }
