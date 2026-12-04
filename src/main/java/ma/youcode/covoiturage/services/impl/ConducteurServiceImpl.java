@@ -132,12 +132,8 @@ public class ConducteurServiceImpl implements ConducteurService {
     }
 
     @Override
-    public List<TrajetResponse> findTrajetsByConducteur(Long id) {
-        conducteurRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Conducteur introuvable avec l'identifiant : " + id));
-
-        verifyCurrentConducteur(id);
+    public List<TrajetResponse> findTrajetsByConducteur() {
+        Long id = getCurrentConducteur().getId();
 
         List<TrajetResponse> trajets = trajetRepository.findByVehiculeConducteurId(id).stream()
                 .map(trajetMapper::toResponse)
@@ -170,14 +166,22 @@ public class ConducteurServiceImpl implements ConducteurService {
     }
 
     private void verifyCurrentConducteur(Long conducteurId) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        Conducteur conducteurConnecte = authentication == null
-                ? null
-                : conducteurRepository.findByEmail(authentication.getName()).orElse(null);
+        Conducteur conducteurConnecte = getCurrentConducteur();
 
         if (conducteurConnecte == null || !conducteurConnecte.getId().equals(conducteurId)) {
             throw new ForbiddenException(
                     "Vous ne pouvez gérer que votre propre profil de conducteur.");
         }
+    }
+
+    private Conducteur getCurrentConducteur() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            throw new ForbiddenException("Utilisateur non authentifié.");
+        }
+
+        return conducteurRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Conducteur connecté introuvable."));
     }
 }
